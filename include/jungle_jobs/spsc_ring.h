@@ -19,13 +19,13 @@ namespace spsc_ring {
         SPSCRing() {
             buffer.resize(RING_SIZE);
 
-            tail.store(0, std::memory_order::memory_order_relaxed);
-            head.store(0, std::memory_order::memory_order_relaxed);
+            tail.store(0, std::memory_order_relaxed);
+            head.store(0, std::memory_order_relaxed);
         }
 
         bool enqueue(T item) {
-            const auto h = head.load(std::memory_order::memory_order_acquire);
-            const auto t = tail.load(std::memory_order::memory_order_relaxed);
+            const auto h = head.load(std::memory_order_acquire);
+            const auto t = tail.load(std::memory_order_relaxed);
 
             const auto t_next = t + 1 == RING_SIZE ? 0 : t + 1;
 
@@ -34,21 +34,21 @@ namespace spsc_ring {
             }
 
             buffer[t] = item;
-            tail.store(t_next, std::memory_order::memory_order_relaxed);
+            tail.store(t_next, std::memory_order_relaxed);
 
             return true;
         }
 
         bool dequeue(T &out) noexcept {
-            const auto t = tail.load(std::memory_order::memory_order_acquire);
-            const auto h = head.load(std::memory_order::memory_order_relaxed);
+            const auto t = tail.load(std::memory_order_acquire);
+            const auto h = head.load(std::memory_order_relaxed);
 
             if (t == h) {
                 return false;
             }
 
             out = buffer[h];
-            head.store(h + 1 == RING_SIZE ? 0 : h + 1, std::memory_order::memory_order_release);
+            head.store(h + 1 == RING_SIZE ? 0 : h + 1, std::memory_order_release);
 
             return true;
         }
